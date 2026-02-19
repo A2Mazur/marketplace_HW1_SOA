@@ -1,0 +1,7 @@
+version: "3.9"
+services:
+  health-service:
+    build:
+      context: ./services/health-service
+    ports:
+      - "8080:8080"

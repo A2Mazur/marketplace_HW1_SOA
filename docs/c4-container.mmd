@@ -1,0 +1,42 @@
+C4Container
+
+title Marketplace - Container Diagram
+
+Person(buyer, "Buyer", "Browses and purchases items")
+Person(seller, "Seller", "Manages catalog and fulfills orders")
+
+System_Boundary(marketplace, "Marketplace") {
+  Container(web, "Web App", "SPA", "User and seller UI")
+  Container(api, "API Gateway", "HTTP", "Single entrypoint")
+  Container(user, "User Service", "Service", "Auth and profiles")
+  Container(catalog, "Catalog Service", "Service", "Products and inventory")
+  Container(feed, "Feed Service", "Service", "Personalized feed")
+  Container(order, "Order Service", "Service", "Orders and status")
+  Container(payment, "Payment Service", "Service", "Payments")
+  Container(notification, "Notification Service", "Service", "Status notifications")
+  ContainerDb(userdb, "User DB", "PostgreSQL", "Users")
+  ContainerDb(catalogdb, "Catalog DB", "PostgreSQL", "Products")
+  ContainerDb(orderdb, "Order DB", "PostgreSQL", "Orders")
+  ContainerDb(paymentdb, "Payment DB", "PostgreSQL", "Payments")
+}
+
+Rel(buyer, web, "Browses, orders", "HTTPS")
+Rel(seller, web, "Manages catalog", "HTTPS")
+Rel(web, api, "Uses", "HTTPS")
+
+Rel(api, user, "Auth, profile", "Sync")
+Rel(api, catalog, "Search, product details", "Sync")
+Rel(api, feed, "Feed request", "Sync")
+Rel(api, order, "Checkout", "Sync")
+
+Rel(feed, catalog, "Product data", "Sync")
+
+Rel(catalog, catalogdb, "Read/write")
+Rel(user, userdb, "Read/write")
+Rel(order, orderdb, "Read/write")
+Rel(payment, paymentdb, "Read/write")
+
+Rel(order, payment, "Authorize/capture", "Sync")
+Rel(order, notification, "Order status", "Async")
+Rel(notification, buyer, "Order status updates", "Email/SMS/push")
+Rel(notification, seller, "Order status updates", "Email/SMS/push")
